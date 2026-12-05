@@ -124,20 +124,26 @@ export const ContactSection = () => {
             </div>
 
             {/* Email Card */}
-            <a
-              href="mailto:hackmates.tech@gmail.com"
-              className="p-5 rounded-2xl glass-card border border-white/10 hover:border-teal-400/50 flex items-center gap-4 group transition-all"
-            >
-              <div className="w-11 h-11 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-300 group-hover:scale-110 group-hover:bg-teal-500/20 transition-all">
+            <div className="p-5 rounded-2xl glass-card border border-white/10 hover:border-teal-400/50 flex items-center gap-4 group transition-all">
+              <div className="w-11 h-11 rounded-xl bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-300 group-hover:scale-110 group-hover:bg-teal-500/20 transition-all shrink-0">
                 <Mail className="w-5 h-5 text-teal-300" />
               </div>
-              <div className="overflow-hidden">
+              <div className="overflow-hidden space-y-1">
                 <p className="font-mono text-[11px] text-slate-400 uppercase tracking-wider">Official Email</p>
-                <p className="font-display font-bold text-sm text-white group-hover:text-teal-300 transition-colors truncate">
+                <a
+                  href="mailto:official@hackmates.tech"
+                  className="block font-display font-bold text-sm text-white hover:text-teal-300 transition-colors truncate"
+                >
+                  official@hackmates.tech
+                </a>
+                <a
+                  href="mailto:hackmates.tech@gmail.com"
+                  className="block font-display font-medium text-xs text-slate-300 hover:text-teal-300 transition-colors truncate"
+                >
                   hackmates.tech@gmail.com
-                </p>
+                </a>
               </div>
-            </a>
+            </div>
 
             {/* Social Channels */}
             <div className="grid grid-cols-2 gap-3">
