@@ -315,26 +315,48 @@ const AdminQuotations = () => {
             color-adjust: exact !important;
           }
           html, body {
-            background: white !important;
+            background: #ffffff !important;
             margin: 0 !important;
             padding: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
+          }
+          body * {
+            visibility: hidden !important;
           }
           .no-print,
           .no-print * {
             display: none !important;
           }
-          .quotation-print-area {
+          .quotation-print-wrapper {
             display: block !important;
+            position: static !important;
             width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
+          }
+          .quotation-print-area,
+          .quotation-print-area * {
+            visibility: visible !important;
+          }
+          .quotation-print-area {
+            display: block !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
             box-shadow: none !important;
             border: none !important;
+            border-radius: 0 !important;
           }
         }
       `}</style>
 
-      <div className="no-print">
+      <div className="no-print shrink-0">
         <DashboardSidebar
           role="Admin"
           userName={sessionUser.name}
@@ -344,11 +366,11 @@ const AdminQuotations = () => {
         />
       </div>
 
-      <div className="flex-1 md:ml-64 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top Header */}
         <header className="border-b border-white/10 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-20 no-print">
           <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 pl-10 md:pl-0">
+            <div className="flex items-center gap-3 pl-12 lg:pl-0">
               <div className="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400">
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
@@ -930,13 +952,16 @@ const AdminQuotations = () => {
               </motion.div>
             )}
 
-            {/* RIGHT: Printable Client Quotation Preview */}
-            {activeView !== "edit" && (
-              <div
-                className={`${
-                  activeView === "split" ? "xl:col-span-6" : "max-w-4xl mx-auto w-full"
-                }`}
-              >
+            {/* RIGHT: Printable Client Quotation Preview (always mounted for print) */}
+            <div
+              className={`quotation-print-wrapper ${
+                activeView === "edit"
+                  ? "hidden print:block"
+                  : activeView === "split"
+                    ? "xl:col-span-6"
+                    : "max-w-4xl mx-auto w-full"
+              }`}
+            >
                 <div className="quotation-print-area relative overflow-hidden bg-white text-slate-900 rounded-2xl shadow-xl border border-slate-200">
                   {/* Top Brand Accent Bar */}
                   <div className="h-2 w-full bg-gradient-to-r from-slate-900 via-teal-600 to-cyan-500" />
@@ -1200,7 +1225,6 @@ const AdminQuotations = () => {
                   </div>
                 </div>
               </div>
-            )}
           </div>
         </main>
       </div>
