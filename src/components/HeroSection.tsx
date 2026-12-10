@@ -76,7 +76,7 @@ const HeroSection = () => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-500" />
           </span>
-          <span className="font-semibold tracking-wide">STUDENT HACKATHON & INNOVATION PLATFORM</span>
+          <span className="font-semibold tracking-wide">WEB APPS, ERP SYSTEMS & TECH INNOVATION</span>
           <span className="text-white/40">|</span>
           <span className="text-amber-400 flex items-center gap-1 font-sans font-medium">
             <Flame className="w-3.5 h-3.5" /> India
@@ -101,7 +101,7 @@ const HeroSection = () => {
           transition={{ duration: 0.7, delay: 0.3 }}
           className="text-lg sm:text-xl md:text-2xl text-slate-200 max-w-3xl mx-auto mb-6 font-normal leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
         >
-          Where bold student ideas evolve into <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-cyan-300 to-amber-300 font-semibold">real-world software products</span> through hackathons, peer mentorship, and relentless engineering.
+          Engineering <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-cyan-300 to-amber-300 font-semibold">web applications, ERP & management systems</span>, and modern websites—while empowering learners through student projects, training-based internships, hackathons, and guest lectures.
         </motion.p>
 
         {/* Action Tags */}
@@ -113,17 +113,17 @@ const HeroSection = () => {
         >
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/5 border border-white/10">
             <Code className="w-3.5 h-3.5 text-teal-400" />
-            <span>Full-Stack & AI</span>
+            <span>Web Apps & ERP Systems</span>
           </div>
           <span className="text-slate-600">•</span>
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/5 border border-white/10">
             <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            <span>Hackathon Winners</span>
+            <span>Internships & Student Projects</span>
           </div>
           <span className="text-slate-600">•</span>
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/5 border border-white/10">
             <Rocket className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Live Products</span>
+            <span>Hackathons & Guest Lectures</span>
           </div>
         </motion.div>
 

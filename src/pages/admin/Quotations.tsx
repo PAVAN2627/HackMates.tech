@@ -327,7 +327,7 @@ const AdminQuotations = () => {
         @media print {
           @page {
             size: A4;
-            margin: 0;
+            margin: 10mm;
           }
           * {
             -webkit-print-color-adjust: exact !important;
@@ -367,7 +367,7 @@ const AdminQuotations = () => {
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 10mm !important;
+            padding: 0 !important;
             overflow: visible !important;
             background: #ffffff !important;
             box-shadow: none !important;
@@ -1026,11 +1026,29 @@ const AdminQuotations = () => {
                       src="/hackmatesroundlogo.png"
                       alt=""
                       aria-hidden="true"
-                      className="w-80 h-80 object-contain opacity-[0.055]"
+                      className="w-96 h-96 object-contain opacity-[0.12]"
                     />
                   </div>
 
-                  <div className="relative z-10 p-6 sm:p-8 space-y-6">
+                  {/* Top Corner Header Strip */}
+                  <div className="relative z-10 px-6 sm:px-8 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-b border-slate-100 pb-2.5">
+                    <span>Maharashtra, India</span>
+                    <div className="flex flex-wrap items-center gap-3 text-slate-700 font-semibold">
+                      <span>hackmates.tech</span>
+                      <span className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1 text-pink-700">
+                        <InstagramLogo className="w-3.5 h-3.5" />
+                        <span>@hackmates.tech</span>
+                      </span>
+                      <span className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1 text-emerald-700">
+                        <WhatsAppLogo className="w-3.5 h-3.5" />
+                        <span>+91 72498 30281</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 p-6 sm:p-8 pt-5 space-y-6">
                     {/* Letterhead */}
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-5">
                       <div className="flex items-center gap-3.5">

@@ -8,9 +8,9 @@ import { useSEO } from "@/hooks/useSEO";
 
 const Index = () => {
   useSEO({
-    title: "HackMates | Student Hackathon & Developer Community",
+    title: "Web Apps, ERP Systems & Tech Innovation",
     description:
-      "HackMates is a student developer community in India. Join hackathons, build real-world AI and full-stack projects, and collaborate with passionate engineers.",
+      "HackMates builds custom web applications, ERP & management systems, and enterprise websites—while empowering students with academic projects, training-based internships, hackathons, and guest lectures.",
     canonical: "/",
   });
 

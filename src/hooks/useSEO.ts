@@ -6,9 +6,9 @@ interface SEOProps {
   canonical?: string;
 }
 
-const DEFAULT_TITLE = "HackMates | Student Hackathon & Developer Community";
+const DEFAULT_TITLE = "HackMates | Web Apps, ERP Systems & Tech Innovation";
 const DEFAULT_DESC =
-  "HackMates is a student developer community in India. Join hackathons, build real-world AI and full-stack projects, and collaborate with passionate engineers.";
+  "HackMates builds custom web applications, ERP & management systems, and enterprise websites—while empowering students with academic projects, training-based internships, hackathons, and guest lectures.";
 const BASE_URL = "https://hackmates.tech";
 
 export function useSEO({ title, description, canonical }: SEOProps) {
