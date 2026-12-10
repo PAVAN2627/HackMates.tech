@@ -136,57 +136,6 @@ const WhatsAppLogo = ({ className = "w-3.5 h-3.5" }: { className?: string }) => 
   </svg>
 );
 
-const FounderSignatureSvg = () => (
-  <svg viewBox="0 0 210 56" className="w-40 h-11 text-slate-900" fill="none" aria-label="Founder Signature">
-    <path
-      d="M12 42 C18 14, 34 8, 36 22 C38 35, 16 34, 24 28 C35 20, 48 26, 54 36 C59 44, 65 24, 72 26 C78 28, 76 39, 84 36 C91 33, 96 22, 102 33 C106 40, 114 25, 120 29 C125 32, 130 14, 136 12 C139 11, 132 38, 138 38 C144 38, 152 25, 158 29 C163 32, 168 24, 174 31 C179 37, 190 27, 198 29"
-      stroke="currentColor"
-      strokeWidth="2.1"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M16 47 C62 43, 126 42, 194 45"
-      stroke="#0f766e"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-      opacity="0.75"
-    />
-  </svg>
-);
-
-const HackMatesStampSvg = ({ date }: { date: string }) => (
-  <svg viewBox="0 0 140 140" className="w-28 h-28 -rotate-6 select-none" aria-label="HackMates Official Stamp">
-    <defs>
-      <path id="stampTopArc" d="M 24,70 A 46,46 0 1,1 116,70" />
-      <path id="stampBottomArc" d="M 118,74 A 48,48 0 1,1 22,74" />
-    </defs>
-    <circle cx="70" cy="70" r="64" fill="none" stroke="#0f766e" strokeWidth="2.5" opacity="0.88" />
-    <circle cx="70" cy="70" r="58" fill="none" stroke="#0f766e" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
-    <circle cx="70" cy="70" r="36" fill="none" stroke="#0f766e" strokeWidth="1.4" opacity="0.85" />
-    <text fill="#0f766e" fontSize="9.5" fontWeight="700" fontFamily="monospace" letterSpacing="1.6">
-      <textPath href="#stampTopArc" startOffset="50%" textAnchor="middle">
-        HACKMATES • OFFICIAL
-      </textPath>
-    </text>
-    <text fill="#0f766e" fontSize="7.5" fontWeight="700" fontFamily="monospace" letterSpacing="1.1">
-      <textPath href="#stampBottomArc" startOffset="50%" textAnchor="middle">
-        UDYAM-MH-26-1146095
-      </textPath>
-    </text>
-    <text x="70" y="61" textAnchor="middle" fill="#0f766e" fontSize="8.5" fontWeight="800" fontFamily="monospace">
-      APPROVED
-    </text>
-    <line x1="42" y1="67" x2="98" y2="67" stroke="#0f766e" strokeWidth="1" opacity="0.7" />
-    <text x="70" y="79" textAnchor="middle" fill="#0f766e" fontSize="7.5" fontWeight="700" fontFamily="monospace">
-      {date || "2026"}
-    </text>
-    <text x="70" y="90" textAnchor="middle" fill="#0f766e" fontSize="6.5" fontWeight="600" fontFamily="monospace">
-      FOUNDER SEAL
-    </text>
-  </svg>
-);
-
 const AdminQuotations = () => {
   const { loading, sessionUser, logout } = usePlatform();
   const [savedQuotations, setSavedQuotations] = useState<QuotationDoc[]>([]);
@@ -1349,25 +1298,30 @@ const AdminQuotations = () => {
                   )}
 
                     {/* Signature & Official Stamp Footer */}
-                    <div className="print-avoid-break pt-6 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6 text-xs text-slate-600">
-                      <div>
-                        <FounderSignatureSvg />
-                        <p className="font-bold text-slate-900 text-sm">Pavan Mali</p>
-                        <p className="font-semibold text-teal-800">Founder of HackMates</p>
-                        <p className="font-mono text-[11px] text-slate-600 mt-0.5">Date: {form.issueDate}</p>
-                        <p className="font-mono text-[11px] text-slate-500 mt-0.5">
-                          official@hackmates.tech • +91 72498 30281
-                        </p>
+                    <div className="print-avoid-break pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 items-end gap-6 text-xs text-slate-600">
+                      <div className="text-left">
+                        <div className="w-48 border-b border-slate-400 mb-1.5 h-14"></div>
+                        <p className="font-bold text-slate-900 text-sm">Client Acceptance Signature</p>
+                        <p className="text-slate-600">Authorized Client Representative</p>
+                        <p className="font-mono text-[11px] text-slate-500 mt-1">Date: ____ / ____ / ________</p>
                       </div>
 
-                      <div className="flex items-center justify-center">
-                        <HackMatesStampSvg date={form.issueDate} />
+                      <div className="flex flex-col items-center justify-center">
+                        <div className="w-28 h-28 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center text-center px-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+                            Official Stamp
+                          </span>
+                        </div>
                       </div>
 
                       <div className="text-right">
-                        <div className="w-44 border-b border-slate-400 mb-1.5 h-10 ml-auto"></div>
-                        <p className="font-semibold text-slate-900">Client Acceptance Signature</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">Date: ____ / ____ / ________</p>
+                        <div className="w-48 border-b border-slate-400 mb-1.5 h-14 ml-auto"></div>
+                        <p className="font-bold text-slate-900 text-sm">Pavan Mali</p>
+                        <p className="font-semibold text-teal-800">Founder of HackMates</p>
+                        <p className="font-mono text-[11px] text-slate-500 mt-1">Date: ____ / ____ / ________</p>
+                        <p className="font-mono text-[10px] text-slate-500 mt-0.5">
+                          official@hackmates.tech • +91 72498 30281
+                        </p>
                       </div>
                     </div>
 
