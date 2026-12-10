@@ -302,7 +302,7 @@ const AdminQuotations = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden flex">
+    <div className="quotation-print-root min-h-screen bg-background relative overflow-x-hidden flex">
       <style>{`
         @media print {
           @page {
@@ -321,37 +321,51 @@ const AdminQuotations = () => {
             height: auto !important;
             overflow: visible !important;
           }
-          body * {
-            visibility: hidden !important;
-          }
           .no-print,
           .no-print * {
             display: none !important;
           }
+          .quotation-print-root,
+          .quotation-print-content,
+          .quotation-print-main,
+          .quotation-print-grid,
           .quotation-print-wrapper {
             display: block !important;
             position: static !important;
             width: 100% !important;
+            max-width: 100% !important;
+            min-height: 0 !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
-          }
-          .quotation-print-area,
-          .quotation-print-area * {
-            visibility: visible !important;
+            overflow: visible !important;
+            background: #ffffff !important;
           }
           .quotation-print-area {
             display: block !important;
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: relative !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
+            overflow: visible !important;
             background: #ffffff !important;
             box-shadow: none !important;
             border: none !important;
             border-radius: 0 !important;
+          }
+          .quotation-watermark {
+            position: fixed !important;
+            inset: 0 !important;
+          }
+          .print-page-break {
+            break-before: page !important;
+            page-break-before: always !important;
+            padding-top: 6mm !important;
+          }
+          .print-avoid-break {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
           }
         }
       `}</style>
@@ -366,7 +380,7 @@ const AdminQuotations = () => {
         />
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div className="quotation-print-content flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top Header */}
         <header className="border-b border-white/10 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-20 no-print">
           <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
@@ -444,7 +458,7 @@ const AdminQuotations = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 space-y-6">
+        <main className="quotation-print-main flex-1 p-4 sm:p-6 space-y-6">
           {/* Status Banner */}
           {statusMsg && (
             <div
@@ -542,7 +556,7 @@ const AdminQuotations = () => {
 
           {/* Main Workspace: Editor + Printable Preview */}
           <div
-            className={`grid gap-6 ${
+            className={`quotation-print-grid grid gap-6 ${
               activeView === "split" ? "grid-cols-1 xl:grid-cols-12" : "grid-cols-1"
             }`}
           >
@@ -967,7 +981,7 @@ const AdminQuotations = () => {
                   <div className="h-2 w-full bg-gradient-to-r from-slate-900 via-teal-600 to-cyan-500" />
 
                   {/* Centered Logo Watermark */}
-                  <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0">
+                  <div className="quotation-watermark pointer-events-none select-none absolute inset-0 flex items-center justify-center z-0">
                     <img
                       src="/hackmatesroundlogo.png"
                       alt=""
@@ -1117,9 +1131,9 @@ const AdminQuotations = () => {
                     </div>
                   </div>
 
-                  {/* Yearly Maintenance Table */}
+                  {/* Yearly Maintenance Table (Starts on Page 2 when printing) */}
                   {form.maintenance.enabled && (
-                    <div>
+                    <div className="print-page-break print-avoid-break">
                       <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">
                         Annual Maintenance & Support (Yearly)
                       </h3>
@@ -1158,7 +1172,7 @@ const AdminQuotations = () => {
                   )}
 
                   {/* Payment Agreement Schedule */}
-                  <div>
+                  <div className={`${!form.maintenance.enabled ? "print-page-break" : ""} print-avoid-break`}>
                     <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">
                       Payment Agreement Schedule
                     </h3>
@@ -1190,7 +1204,7 @@ const AdminQuotations = () => {
 
                   {/* Agreement Terms */}
                   {form.agreementTerms && (
-                    <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/70">
+                    <div className="print-avoid-break rounded-xl border border-slate-200 p-4 bg-slate-50/70">
                       <h3 className="text-xs font-mono uppercase tracking-wider text-slate-600 mb-1.5 flex items-center gap-1.5">
                         <CheckCircle2 className="w-3.5 h-3.5 text-teal-700" /> Terms & Agreement
                       </h3>
