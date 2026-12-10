@@ -536,7 +536,7 @@ export const ServicesSection = () => {
                         <span>Chat on WhatsApp</span>
                       </a>
                       <a
-                        href={`mailto:hackmates.tech@gmail.com?subject=${encodeURIComponent(`Inquiry: ${selectedService.title}`)}&body=${encodeURIComponent(`Hi HackMates Team,\n\nI want to discuss requirements regarding ${selectedService.title}.\n\nMy Details:\nName:\nCollege / Organization:\nContact Number:\nRequirements:\n`)}`}
+                        href={`mailto:official@hackmates.tech?subject=${encodeURIComponent(`Inquiry: ${selectedService.title}`)}&body=${encodeURIComponent(`Hi HackMates Team,\n\nI want to discuss requirements regarding ${selectedService.title}.\n\nMy Details:\nName:\nCollege / Organization:\nContact Number:\nRequirements:\n`)}`}
                         className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-400 text-slate-950 font-mono text-xs font-bold shadow-[0_0_20px_rgba(45,212,191,0.35)] hover:opacity-95 transition-all"
                       >
                         <Mail className="w-4 h-4" />

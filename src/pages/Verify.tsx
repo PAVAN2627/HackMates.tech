@@ -600,7 +600,7 @@ const Verify = () => {
                           Contact Support on WhatsApp
                         </a>
                         <a
-                          href="mailto:hackmates.tech@gmail.com"
+                          href="mailto:official@hackmates.tech"
                           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/15 font-mono text-xs transition-all"
                         >
                           <Mail className="w-4 h-4" />
@@ -623,8 +623,8 @@ const Verify = () => {
               All HackMates issued credentials feature tamper-evident cryptographic IDs.
               <br />
               For bulk institutional verification or hiring inquiries, contact{" "}
-              <a href="mailto:hackmates.tech@gmail.com" className="text-teal-400 underline hover:text-teal-300">
-                hackmates.tech@gmail.com
+              <a href="mailto:official@hackmates.tech" className="text-teal-400 underline hover:text-teal-300">
+                official@hackmates.tech
               </a>
             </motion.div>
           </div>

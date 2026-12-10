@@ -95,8 +95,8 @@ const TermsOfService = () => {
                 <h2 className="text-2xl font-bold font-display text-foreground mb-4">Contact</h2>
                 <p className="text-foreground/80 leading-relaxed">
                   For questions about these Terms of Service, contact us at{" "}
-                  <a href="mailto:hackmates.tech@gmail.com" className="text-primary hover:underline">
-                    hackmates.tech@gmail.com
+                  <a href="mailto:official@hackmates.tech" className="text-primary hover:underline">
+                    official@hackmates.tech
                   </a>
                 </p>
               </section>

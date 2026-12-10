@@ -18,7 +18,7 @@
 - **AI & Full-Stack Engineering**: Voice deepfake detection (VocalGuard), smart roommate matching (RoomBridge), career mentors, and healthcare AI.
 - **Hackathon Acceleration**: National hackathon participation, winning strategies, team matching, and rapid MVP shipping.
 - **Academic Project Development**: Production-ready software with documentation, architecture diagrams, and viva preparation for Diploma, B.E., and B.Tech students.
-- **Official Contact**: hackmates.tech@gmail.com | Maharashtra, India
+- **Official Contact**: official@hackmates.tech | Maharashtra, India
 - **UDYAM Registration**: UDYAM-MH-26-1146095
 - **Official Links**:
   - LinkedIn: https://linkedin.com/company/hackmates-tech

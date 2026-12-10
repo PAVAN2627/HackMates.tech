@@ -16,6 +16,7 @@ import {
   BadgeCheck,
   Home,
   Award,
+  FileSpreadsheet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -47,6 +48,7 @@ const adminNavItems: NavItem[] = [
      { id: "submissions", label: "Submissions", icon: Send, path: "/admin/submissions" },
   { id: "attendance", label: "Attendance", icon: ClipboardCheck, path: "/admin/attendance" },
   { id: "certificates", label: "Certificates", icon: Award, path: "/admin/certificates" },
+  { id: "quotations", label: "Quotations", icon: FileSpreadsheet, path: "/admin/quotations" },
   { id: "batches", label: "Batch Management", icon: BadgeCheck, path: "/admin/batches" },
    ];
 

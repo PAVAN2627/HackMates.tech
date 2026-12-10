@@ -116,8 +116,8 @@ const Footer = () => {
           <ul className="space-y-3">
             <li className="flex items-start gap-2 text-sm text-muted-foreground">
               <Mail className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <a href="mailto:hackmates.tech@gmail.com" className="hover:text-primary transition-colors">
-                hackmates.tech@gmail.com
+              <a href="mailto:official@hackmates.tech" className="hover:text-primary transition-colors">
+                official@hackmates.tech
               </a>
             </li>
             <li className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -129,7 +129,7 @@ const Footer = () => {
           {/* Social Links */}
           <div className="flex gap-4 mt-4">
             <a
-              href="mailto:hackmates.tech@gmail.com"
+              href="mailto:official@hackmates.tech"
               className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-all"
               aria-label="Email"
             >
