@@ -327,7 +327,7 @@ const AdminQuotations = () => {
         @media print {
           @page {
             size: A4;
-            margin: 10mm;
+            margin: 0;
           }
           * {
             -webkit-print-color-adjust: exact !important;
@@ -367,7 +367,7 @@ const AdminQuotations = () => {
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 10mm !important;
             overflow: visible !important;
             background: #ffffff !important;
             box-shadow: none !important;
@@ -1030,25 +1030,7 @@ const AdminQuotations = () => {
                     />
                   </div>
 
-                  {/* Corner Website, Instagram & WhatsApp Strip */}
-                  <div className="relative z-10 px-6 sm:px-8 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-b border-slate-100 pb-2.5">
-                    <span>UDYAM-MH-26-1146095 • Maharashtra, India</span>
-                    <div className="flex flex-wrap items-center gap-3 text-slate-700 font-semibold">
-                      <span>hackmates.tech</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="inline-flex items-center gap-1 text-pink-700">
-                        <InstagramLogo className="w-3.5 h-3.5" />
-                        <span>@hackmates.tech</span>
-                      </span>
-                      <span className="text-slate-300">•</span>
-                      <span className="inline-flex items-center gap-1 text-emerald-700">
-                        <WhatsAppLogo className="w-3.5 h-3.5" />
-                        <span>+91 72498 30281</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 p-6 sm:p-8 pt-5 space-y-6">
+                  <div className="relative z-10 p-6 sm:p-8 space-y-6">
                     {/* Letterhead */}
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-5">
                       <div className="flex items-center gap-3.5">
@@ -1058,11 +1040,16 @@ const AdminQuotations = () => {
                           className="w-14 h-14 rounded-full border-2 border-teal-600/30 shadow-sm object-cover"
                         />
                         <div>
-                          <h2 className="text-2xl font-bold font-display tracking-tight text-slate-900">
-                            HackMates
-                          </h2>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-2xl font-bold font-display tracking-tight text-slate-900">
+                              HackMates
+                            </h2>
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                              UDYAM-MH-26-1146095
+                            </span>
+                          </div>
                           <p className="text-xs font-medium text-slate-600">
-                            Software, Web & Mobile App Engineering Collective
+                            Software, Web & Mobile App Engineering Collective • Maharashtra, India
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-600">
                             <span>official@hackmates.tech</span>
