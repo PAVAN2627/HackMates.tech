@@ -44,6 +44,8 @@ interface QuotationDoc {
   quotationId: string;
   issueDate: string;
   validUntil: string;
+  startDate: string;
+  deliveryDate: string;
   projectType: string;
   title: string;
   description: string;
@@ -85,6 +87,8 @@ const createEmptyQuotation = (): QuotationDoc => ({
   quotationId: generateQuotationId(),
   issueDate: new Date().toISOString().slice(0, 10),
   validUntil: addDaysIso(15),
+  startDate: new Date().toISOString().slice(0, 10),
+  deliveryDate: addDaysIso(30),
   projectType: "Web Application",
   title: "",
   description: "",
@@ -117,6 +121,71 @@ function formatMoney(amount: number, currency: "INR" | "USD") {
   }
   return `₹${safe.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 }
+
+const InstagramLogo = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const WhatsAppLogo = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.2-.15.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.1.98 2.02 1.28 2.31 1.43.29.14.46.12.63-.07.17-.2.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z" />
+  </svg>
+);
+
+const FounderSignatureSvg = () => (
+  <svg viewBox="0 0 210 56" className="w-40 h-11 text-slate-900" fill="none" aria-label="Founder Signature">
+    <path
+      d="M12 42 C18 14, 34 8, 36 22 C38 35, 16 34, 24 28 C35 20, 48 26, 54 36 C59 44, 65 24, 72 26 C78 28, 76 39, 84 36 C91 33, 96 22, 102 33 C106 40, 114 25, 120 29 C125 32, 130 14, 136 12 C139 11, 132 38, 138 38 C144 38, 152 25, 158 29 C163 32, 168 24, 174 31 C179 37, 190 27, 198 29"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M16 47 C62 43, 126 42, 194 45"
+      stroke="#0f766e"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      opacity="0.75"
+    />
+  </svg>
+);
+
+const HackMatesStampSvg = ({ date }: { date: string }) => (
+  <svg viewBox="0 0 140 140" className="w-28 h-28 -rotate-6 select-none" aria-label="HackMates Official Stamp">
+    <defs>
+      <path id="stampTopArc" d="M 24,70 A 46,46 0 1,1 116,70" />
+      <path id="stampBottomArc" d="M 118,74 A 48,48 0 1,1 22,74" />
+    </defs>
+    <circle cx="70" cy="70" r="64" fill="none" stroke="#0f766e" strokeWidth="2.5" opacity="0.88" />
+    <circle cx="70" cy="70" r="58" fill="none" stroke="#0f766e" strokeWidth="1" strokeDasharray="3 2" opacity="0.75" />
+    <circle cx="70" cy="70" r="36" fill="none" stroke="#0f766e" strokeWidth="1.4" opacity="0.85" />
+    <text fill="#0f766e" fontSize="9.5" fontWeight="700" fontFamily="monospace" letterSpacing="1.6">
+      <textPath href="#stampTopArc" startOffset="50%" textAnchor="middle">
+        HACKMATES • OFFICIAL
+      </textPath>
+    </text>
+    <text fill="#0f766e" fontSize="7.5" fontWeight="700" fontFamily="monospace" letterSpacing="1.1">
+      <textPath href="#stampBottomArc" startOffset="50%" textAnchor="middle">
+        UDYAM-MH-26-1146095
+      </textPath>
+    </text>
+    <text x="70" y="61" textAnchor="middle" fill="#0f766e" fontSize="8.5" fontWeight="800" fontFamily="monospace">
+      APPROVED
+    </text>
+    <line x1="42" y1="67" x2="98" y2="67" stroke="#0f766e" strokeWidth="1" opacity="0.7" />
+    <text x="70" y="79" textAnchor="middle" fill="#0f766e" fontSize="7.5" fontWeight="700" fontFamily="monospace">
+      {date || "2026"}
+    </text>
+    <text x="70" y="90" textAnchor="middle" fill="#0f766e" fontSize="6.5" fontWeight="600" fontFamily="monospace">
+      FOUNDER SEAL
+    </text>
+  </svg>
+);
 
 const AdminQuotations = () => {
   const { loading, sessionUser, logout } = usePlatform();
@@ -238,6 +307,8 @@ const AdminQuotations = () => {
         quotationId: form.quotationId.trim().toUpperCase(),
         issueDate: form.issueDate,
         validUntil: form.validUntil,
+        startDate: form.startDate,
+        deliveryDate: form.deliveryDate,
         projectType: form.projectType,
         title: form.title.trim(),
         description: form.description.trim(),
@@ -642,6 +713,26 @@ const AdminQuotations = () => {
                           className={inputCls}
                         />
                       </div>
+
+                      <div>
+                        <label className="text-xs text-white/60 block mb-1">Date of Start</label>
+                        <input
+                          type="date"
+                          value={form.startDate}
+                          onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-white/60 block mb-1">Date of Delivery</label>
+                        <input
+                          type="date"
+                          value={form.deliveryDate}
+                          onChange={(e) => setForm({ ...form, deliveryDate: e.target.value })}
+                          className={inputCls}
+                        />
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -990,13 +1081,21 @@ const AdminQuotations = () => {
                     />
                   </div>
 
-                  {/* Corner Website & Instagram Badge (Top Right Corner) */}
-                  <div className="relative z-10 px-6 sm:px-8 pt-4 flex items-center justify-between text-[11px] font-mono text-slate-500 border-b border-slate-100 pb-2.5">
+                  {/* Corner Website, Instagram & WhatsApp Strip */}
+                  <div className="relative z-10 px-6 sm:px-8 pt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-b border-slate-100 pb-2.5">
                     <span>UDYAM-MH-26-1146095 • Maharashtra, India</span>
-                    <div className="flex items-center gap-3 text-slate-700 font-semibold">
-                      <span>🌐 hackmates.tech</span>
-                      <span>•</span>
-                      <span>IG: @hackmates.tech</span>
+                    <div className="flex flex-wrap items-center gap-3 text-slate-700 font-semibold">
+                      <span>hackmates.tech</span>
+                      <span className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1 text-pink-700">
+                        <InstagramLogo className="w-3.5 h-3.5" />
+                        <span>@hackmates.tech</span>
+                      </span>
+                      <span className="text-slate-300">•</span>
+                      <span className="inline-flex items-center gap-1 text-emerald-700">
+                        <WhatsAppLogo className="w-3.5 h-3.5" />
+                        <span>+91 72498 30281</span>
+                      </span>
                     </div>
                   </div>
 
@@ -1016,12 +1115,20 @@ const AdminQuotations = () => {
                           <p className="text-xs font-medium text-slate-600">
                             Software, Web & Mobile App Engineering Collective
                           </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] font-mono text-slate-600">
-                            <span>✉ official@hackmates.tech</span>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-600">
+                            <span>official@hackmates.tech</span>
                             <span>•</span>
-                            <span>🌐 https://hackmates.tech</span>
+                            <span>https://hackmates.tech</span>
                             <span>•</span>
-                            <span>IG: @hackmates.tech</span>
+                            <span className="inline-flex items-center gap-1 text-pink-700">
+                              <InstagramLogo className="w-3 h-3" />
+                              <span>@hackmates.tech</span>
+                            </span>
+                            <span>•</span>
+                            <span className="inline-flex items-center gap-1 text-emerald-700">
+                              <WhatsAppLogo className="w-3 h-3" />
+                              <span>+91 72498 30281</span>
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -1171,8 +1278,35 @@ const AdminQuotations = () => {
                     </div>
                   )}
 
-                  {/* Payment Agreement Schedule */}
+                  {/* Project Timeline: Date of Start & Date of Delivery (Page 2) */}
                   <div className={`${!form.maintenance.enabled ? "print-page-break" : ""} print-avoid-break`}>
+                    <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">
+                      Project Delivery Timeline
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-mono uppercase text-slate-500">Project Kickoff</p>
+                          <p className="text-sm font-semibold text-slate-900">Date of Start</p>
+                        </div>
+                        <p className="text-sm font-bold font-mono text-teal-700">
+                          {form.startDate || "TBD"}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs font-mono uppercase text-slate-500">Final Handover</p>
+                          <p className="text-sm font-semibold text-slate-900">Date of Delivery</p>
+                        </div>
+                        <p className="text-sm font-bold font-mono text-teal-700">
+                          {form.deliveryDate || "TBD"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Payment Agreement Schedule */}
+                  <div className="print-avoid-break">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-slate-500 mb-2">
                       Payment Agreement Schedule
                     </h3>
@@ -1214,27 +1348,47 @@ const AdminQuotations = () => {
                     </div>
                   )}
 
-                    {/* Signature Footer */}
-                    <div className="pt-6 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6 text-xs text-slate-600">
+                    {/* Signature & Official Stamp Footer */}
+                    <div className="print-avoid-break pt-6 border-t border-slate-200 flex flex-wrap items-end justify-between gap-6 text-xs text-slate-600">
                       <div>
-                        <p className="font-semibold text-slate-900">HackMates Authorized Signatory</p>
-                        <p>official@hackmates.tech</p>
+                        <FounderSignatureSvg />
+                        <p className="font-bold text-slate-900 text-sm">Pavan Mali</p>
+                        <p className="font-semibold text-teal-800">Founder of HackMates</p>
+                        <p className="font-mono text-[11px] text-slate-600 mt-0.5">Date: {form.issueDate}</p>
                         <p className="font-mono text-[11px] text-slate-500 mt-0.5">
-                          https://hackmates.tech • IG: @hackmates.tech
+                          official@hackmates.tech • +91 72498 30281
                         </p>
                       </div>
+
+                      <div className="flex items-center justify-center">
+                        <HackMatesStampSvg date={form.issueDate} />
+                      </div>
+
                       <div className="text-right">
-                        <div className="w-44 border-b border-slate-400 mb-1 h-6 ml-auto"></div>
-                        <p className="font-semibold text-slate-900">Client Acceptance Signature & Date</p>
+                        <div className="w-44 border-b border-slate-400 mb-1.5 h-10 ml-auto"></div>
+                        <p className="font-semibold text-slate-900">Client Acceptance Signature</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">Date: ____ / ____ / ________</p>
                       </div>
                     </div>
 
                     {/* Bottom Corner Footer Strip */}
                     <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
                       <span>Generated by HackMates Official Quotation System</span>
-                      <span className="text-slate-600 font-semibold">
-                        hackmates.tech • @hackmates.tech • official@hackmates.tech
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2.5 text-slate-600 font-semibold">
+                        <span>hackmates.tech</span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 text-pink-700">
+                          <InstagramLogo className="w-3 h-3" />
+                          <span>@hackmates.tech</span>
+                        </span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 text-emerald-700">
+                          <WhatsAppLogo className="w-3 h-3" />
+                          <span>+91 72498 30281</span>
+                        </span>
+                        <span>•</span>
+                        <span>official@hackmates.tech</span>
+                      </div>
                     </div>
                   </div>
                 </div>
