@@ -24,6 +24,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
+export type RevenueCategory =
+  | "Websites"
+  | "Internship"
+  | "Hotel Billing Software"
+  | "Cafe Billing Software";
+
 interface QuotationItem {
   id: string;
   title: string;
@@ -42,6 +48,12 @@ interface MaintenancePlan {
 interface QuotationDoc {
   id?: string;
   quotationId: string;
+  revenueCategory: RevenueCategory;
+  revenueTitle: string;
+  batchName: string;
+  internshipAmount: number;
+  revenueAmount: number;
+  maintenanceRevenue: number;
   issueDate: string;
   validUntil: string;
   startDate: string;
@@ -85,6 +97,12 @@ const DEFAULT_AGREEMENT_TERMS = `1. Payment Schedule: 50% advance payment before
 
 const createEmptyQuotation = (): QuotationDoc => ({
   quotationId: generateQuotationId(),
+  revenueCategory: "Websites",
+  revenueTitle: "",
+  batchName: "",
+  internshipAmount: 0,
+  revenueAmount: 40000,
+  maintenanceRevenue: 12000,
   issueDate: new Date().toISOString().slice(0, 10),
   validUntil: addDaysIso(15),
   startDate: new Date().toISOString().slice(0, 10),
@@ -137,8 +155,9 @@ const WhatsAppLogo = ({ className = "w-3.5 h-3.5" }: { className?: string }) => 
 );
 
 const AdminQuotations = () => {
-  const { loading, sessionUser, logout } = usePlatform();
+  const { loading, sessionUser, logout, users, fees } = usePlatform();
   const [savedQuotations, setSavedQuotations] = useState<QuotationDoc[]>([]);
+  const [completedBatches, setCompletedBatches] = useState<string[]>([]);
   const [form, setForm] = useState<QuotationDoc>(createEmptyQuotation);
   const [editingDocId, setEditingDocId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -153,8 +172,39 @@ const AdminQuotations = () => {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data() } as QuotationDoc));
       setSavedQuotations(list.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")));
     });
-    return () => unsub();
+    const unsubBatches = onSnapshot(collection(db, "completedBatches"), (snap) => {
+      const names = snap.docs
+        .map((d) => String((d.data() as { batchName?: string; batchDate?: string }).batchName || (d.data() as { batchDate?: string }).batchDate || ""))
+        .filter(Boolean);
+      setCompletedBatches(names);
+    });
+    return () => {
+      unsub();
+      unsubBatches();
+    };
   }, [sessionUser]);
+
+  const availableBatches = useMemo(() => {
+    const set = new Set<string>(completedBatches);
+    users.forEach((u) => {
+      if (u.batch && u.batch.trim()) {
+        set.add(u.batch.trim());
+      }
+    });
+    return Array.from(set).sort((a, b) => b.localeCompare(a));
+  }, [completedBatches, users]);
+
+  const selectedBatchFeeTotal = useMemo(() => {
+    if (!form.batchName.trim()) return 0;
+    const internIds = new Set(
+      users
+        .filter((u) => u.role === "Intern" && (u.batch || "").trim() === form.batchName.trim())
+        .map((u) => u.id),
+    );
+    return fees
+      .filter((f) => internIds.has(f.internId))
+      .reduce((sum, f) => sum + (Number(f.paidAmount) || 0), 0);
+  }, [form.batchName, users, fees]);
 
   const filteredSaved = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -241,7 +291,13 @@ const AdminQuotations = () => {
   };
 
   const handleSave = async () => {
-    if (!form.quotationId.trim() || !form.title.trim() || !form.companyName.trim()) {
+    const isInternship = form.revenueCategory === "Internship";
+    if (isInternship) {
+      if (!form.batchName.trim()) {
+        setStatusMsg({ type: "error", text: "Please select or enter an Internship Batch name before saving." });
+        return;
+      }
+    } else if (!form.quotationId.trim() || !form.title.trim() || !form.companyName.trim()) {
       setStatusMsg({
         type: "error",
         text: "Please enter Quotation ID, Project Title, and Company Name before saving.",
@@ -252,28 +308,41 @@ const AdminQuotations = () => {
     setSaving(true);
     setStatusMsg(null);
     try {
+      const computedRevenue = isInternship ? Number(form.internshipAmount) || 0 : totals.ourTotal;
+      const computedMaintRevenue = isInternship ? 0 : form.maintenance.enabled ? totals.maintOur : 0;
+
       const payload: Omit<QuotationDoc, "id"> = {
-        quotationId: form.quotationId.trim().toUpperCase(),
+        quotationId: isInternship
+          ? form.quotationId.trim().toUpperCase() || generateQuotationId()
+          : form.quotationId.trim().toUpperCase(),
+        revenueCategory: form.revenueCategory,
+        revenueTitle: form.revenueTitle.trim(),
+        batchName: form.batchName.trim(),
+        internshipAmount: Number(form.internshipAmount) || 0,
+        revenueAmount: computedRevenue,
+        maintenanceRevenue: computedMaintRevenue,
         issueDate: form.issueDate,
         validUntil: form.validUntil,
         startDate: form.startDate,
         deliveryDate: form.deliveryDate,
-        projectType: form.projectType,
-        title: form.title.trim(),
+        projectType: isInternship ? "Internship Batch" : form.projectType,
+        title: isInternship ? `Internship Batch: ${form.batchName.trim()}` : form.title.trim(),
         description: form.description.trim(),
-        companyName: form.companyName.trim(),
+        companyName: isInternship ? `HackMates Internship (${form.batchName.trim()})` : form.companyName.trim(),
         clientName: form.clientName.trim(),
         clientEmail: form.clientEmail.trim(),
         clientPhone: form.clientPhone.trim(),
         currency: form.currency,
-        items: form.items.map((it) => ({
-          id: it.id,
-          title: it.title.trim() || "Untitled Module",
-          marketPrice: Number(it.marketPrice) || 0,
-          ourPrice: Number(it.ourPrice) || 0,
-        })),
+        items: isInternship
+          ? []
+          : form.items.map((it) => ({
+              id: it.id,
+              title: it.title.trim() || "Untitled Module",
+              marketPrice: Number(it.marketPrice) || 0,
+              ourPrice: Number(it.ourPrice) || 0,
+            })),
         maintenance: {
-          enabled: form.maintenance.enabled,
+          enabled: isInternship ? false : form.maintenance.enabled,
           title: form.maintenance.title.trim() || "Yearly Maintenance",
           marketPrice: Number(form.maintenance.marketPrice) || 0,
           ourPrice: Number(form.maintenance.ourPrice) || 0,
@@ -286,11 +355,21 @@ const AdminQuotations = () => {
 
       if (editingDocId) {
         await updateDoc(doc(db, "quotations", editingDocId), payload);
-        setStatusMsg({ type: "success", text: `Updated quotation ${payload.quotationId}` });
+        setStatusMsg({
+          type: "success",
+          text: isInternship
+            ? `Updated Internship batch "${payload.batchName}" in revenue records`
+            : `Updated quotation ${payload.quotationId}`,
+        });
       } else {
         const ref = await addDoc(collection(db, "quotations"), payload);
         setEditingDocId(ref.id);
-        setStatusMsg({ type: "success", text: `Saved quotation ${payload.quotationId}` });
+        setStatusMsg({
+          type: "success",
+          text: isInternship
+            ? `Added Internship batch "${payload.batchName}" to revenue records`
+            : `Saved quotation ${payload.quotationId}`,
+        });
       }
     } catch (err) {
       setStatusMsg({
@@ -417,35 +496,37 @@ const AdminQuotations = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="hidden lg:flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5 mr-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveView("split")}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
-                    activeView === "split" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  Split View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveView("edit")}
-                  className={`px-2.5 py-1 text-xs rounded-md flex items-center gap-1 transition-colors ${
-                    activeView === "edit" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  <Edit3 className="w-3 h-3" /> Editor
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveView("preview")}
-                  className={`px-2.5 py-1 text-xs rounded-md flex items-center gap-1 transition-colors ${
-                    activeView === "preview" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
-                  }`}
-                >
-                  <Eye className="w-3 h-3" /> Preview
-                </button>
-              </div>
+              {form.revenueCategory !== "Internship" && (
+                <div className="hidden lg:flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5 mr-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("split")}
+                    className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
+                      activeView === "split" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
+                    }`}
+                  >
+                    Split View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("edit")}
+                    className={`px-2.5 py-1 text-xs rounded-md flex items-center gap-1 transition-colors ${
+                      activeView === "edit" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
+                    }`}
+                  >
+                    <Edit3 className="w-3 h-3" /> Editor
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveView("preview")}
+                    className={`px-2.5 py-1 text-xs rounded-md flex items-center gap-1 transition-colors ${
+                      activeView === "preview" ? "bg-teal-500/20 text-teal-300" : "text-white/60 hover:text-white"
+                    }`}
+                  >
+                    <Eye className="w-3 h-3" /> Preview
+                  </button>
+                </div>
+              )}
 
               <Button
                 type="button"
@@ -466,14 +547,16 @@ const AdminQuotations = () => {
                 {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
                 {editingDocId ? "Update" : "Save"}
               </Button>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handlePrint}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
-              >
-                <Printer className="w-4 h-4 mr-1" /> Save as PDF
-              </Button>
+              {form.revenueCategory !== "Internship" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handlePrint}
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground"
+                >
+                  <Printer className="w-4 h-4 mr-1" /> Save as PDF
+                </Button>
+              )}
             </div>
           </div>
         </header>
@@ -528,7 +611,12 @@ const AdminQuotations = () => {
                 <div className="flex gap-2.5 overflow-x-auto pb-1">
                   {filteredSaved.map((q) => {
                     const isSelected = editingDocId === q.id;
-                    const qOurTotal = (q.items || []).reduce((s, it) => s + (Number(it.ourPrice) || 0), 0);
+                    const qOurTotal =
+                      typeof q.revenueAmount === "number"
+                        ? q.revenueAmount
+                        : q.revenueCategory === "Internship"
+                          ? Number(q.internshipAmount) || 0
+                          : (q.items || []).reduce((s, it) => s + (Number(it.ourPrice) || 0), 0);
                     return (
                       <div
                         key={q.id}
@@ -541,27 +629,42 @@ const AdminQuotations = () => {
                       >
                         <div className="flex items-center justify-between gap-2 mb-1">
                           <span className="font-mono text-[11px] text-teal-300 font-semibold truncate">
-                            {q.quotationId}
+                            {q.revenueCategory === "Internship" ? "INTERNSHIP" : q.quotationId}
                           </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (q.id) handleDelete(q.id);
-                            }}
-                            disabled={deletingId === q.id}
-                            className="text-white/40 hover:text-red-400 transition-colors"
-                            title="Delete quotation"
-                          >
-                            {deletingId === q.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Trash2 className="w-3.5 h-3.5" />
+                          <div className="flex items-center gap-1.5">
+                            {q.revenueCategory && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white/70 truncate max-w-[90px]">
+                                {q.revenueCategory}
+                              </span>
                             )}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (q.id) handleDelete(q.id);
+                              }}
+                              disabled={deletingId === q.id}
+                              className="text-white/40 hover:text-red-400 transition-colors"
+                              title="Delete quotation"
+                            >
+                              {deletingId === q.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-xs font-semibold text-white truncate">{q.companyName || "Unnamed Company"}</p>
-                        <p className="text-[11px] text-white/60 truncate">{q.title || "Untitled Project"}</p>
+                        <p className="text-xs font-semibold text-white truncate">
+                          {q.revenueCategory === "Internship"
+                            ? `Batch: ${q.batchName || "N/A"}`
+                            : q.companyName || "Unnamed Company"}
+                        </p>
+                        <p className="text-[11px] text-white/60 truncate">
+                          {q.revenueCategory === "Websites" && q.revenueTitle
+                            ? q.revenueTitle
+                            : q.title || "Untitled Project"}
+                        </p>
                         <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-emerald-400">
                           <span>{formatMoney(qOurTotal, q.currency || "INR")}</span>
                           <span className="text-white/40">{q.issueDate}</span>
@@ -581,19 +684,28 @@ const AdminQuotations = () => {
             }`}
           >
             {/* LEFT: Builder / Editor */}
-            {activeView !== "preview" && (
+            {(activeView !== "preview" || form.revenueCategory === "Internship") && (
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`${activeView === "split" ? "xl:col-span-6" : "max-w-4xl mx-auto w-full"} space-y-5 no-print`}
+                className={`${
+                  form.revenueCategory === "Internship" || activeView !== "split"
+                    ? "max-w-4xl mx-auto w-full xl:col-span-12"
+                    : "xl:col-span-6"
+                } space-y-5 no-print`}
               >
-                {/* 1. Project & Client Details */}
-                <Card className="border-white/10 bg-white/5 text-white">
-                  <CardContent className="p-5 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-sm font-bold font-display uppercase tracking-wider text-teal-300 flex items-center gap-2">
-                        <Building2 className="w-4 h-4" /> Quotation & Client Details
-                      </h2>
+                {/* 0. Revenue Category Selection */}
+                <Card className="border-teal-500/25 bg-teal-500/[0.04] text-white">
+                  <CardContent className="p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-sm font-bold font-display uppercase tracking-wider text-teal-300">
+                          Revenue Category Selection *
+                        </h2>
+                        <p className="text-xs text-white/55">
+                          Select the category for revenue tracking (only saved internally, not printed on PDF)
+                        </p>
+                      </div>
                       <select
                         value={form.currency}
                         onChange={(e) => setForm({ ...form, currency: e.target.value as "INR" | "USD" })}
@@ -602,6 +714,171 @@ const AdminQuotations = () => {
                         <option value="INR">INR (₹)</option>
                         <option value="USD">USD ($)</option>
                       </select>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {(
+                        [
+                          "Websites",
+                          "Internship",
+                          "Hotel Billing Software",
+                          "Cafe Billing Software",
+                        ] as RevenueCategory[]
+                      ).map((cat) => {
+                        const active = form.revenueCategory === cat;
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => setForm({ ...form, revenueCategory: cat })}
+                            className={`px-3 py-2.5 rounded-xl border text-xs font-semibold text-left transition-all ${
+                              active
+                                ? "border-teal-400 bg-teal-500/20 text-teal-200 shadow-[0_0_15px_rgba(45,212,191,0.15)]"
+                                : "border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:text-white"
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Websites: Internal Revenue Title (NOT printed on quotation) */}
+                    {form.revenueCategory === "Websites" && (
+                      <div className="pt-2">
+                        <label className="text-xs text-teal-300 block mb-1">
+                          Website Title (For Revenue Calculation Only — Not Printed on Quotation)
+                        </label>
+                        <input
+                          value={form.revenueTitle}
+                          onChange={(e) => setForm({ ...form, revenueTitle: e.target.value })}
+                          placeholder="e.g. Wai Municipal Council Portal / Portfolio Website"
+                          className={inputCls}
+                        />
+                      </div>
+                    )}
+
+                    {/* Cafe Billing Software note */}
+                    {form.revenueCategory === "Cafe Billing Software" && (
+                      <p className="text-[11px] text-amber-300/80 font-mono">
+                        Cafe Billing Software quotation will be created & tracked in Revenue (category tag is not printed on the quotation).
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Internship Mode: Batch Only (No Quotation Needed) */}
+                {form.revenueCategory === "Internship" ? (
+                  <Card className="border-white/10 bg-white/5 text-white">
+                    <CardContent className="p-5 space-y-4">
+                      <div>
+                        <h2 className="text-sm font-bold font-display uppercase tracking-wider text-teal-300">
+                          Internship Batch Revenue Entry
+                        </h2>
+                        <p className="text-xs text-white/55">
+                          No quotation PDF is needed for Internship. Select or enter the Batch and save to add it to Revenue.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-xs text-white/60 block mb-1">Select Existing Batch</label>
+                          <select
+                            value={availableBatches.includes(form.batchName) ? form.batchName : ""}
+                            onChange={(e) => {
+                              const batch = e.target.value;
+                              setForm((prev) => ({ ...prev, batchName: batch }));
+                            }}
+                            className={selectCls}
+                          >
+                            <option value="">-- Choose Batch or Type Below --</option>
+                            {availableBatches.map((b) => (
+                              <option key={b} value={b}>
+                                {b}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-white/60 block mb-1">Batch Name *</label>
+                          <input
+                            value={form.batchName}
+                            onChange={(e) => setForm({ ...form, batchName: e.target.value })}
+                            placeholder="e.g. Winter 2026 / Batch-04"
+                            className={inputCls}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-white/60 block mb-1">
+                            Batch Revenue Amount ({form.currency === "USD" ? "$" : "₹"}) *
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={form.internshipAmount}
+                            onChange={(e) =>
+                              setForm({ ...form, internshipAmount: Math.max(0, Number(e.target.value) || 0) })
+                            }
+                            className={`${inputCls} font-mono`}
+                          />
+                          {selectedBatchFeeTotal > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setForm({ ...form, internshipAmount: selectedBatchFeeTotal })}
+                              className="mt-1.5 text-[11px] font-mono text-teal-300 hover:underline"
+                            >
+                              Use collected intern fees for &quot;{form.batchName}&quot; (
+                              {formatMoney(selectedBatchFeeTotal, form.currency)})
+                            </button>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="text-xs text-white/60 block mb-1">Revenue Date</label>
+                          <input
+                            type="date"
+                            value={form.issueDate}
+                            onChange={(e) => setForm({ ...form, issueDate: e.target.value })}
+                            className={inputCls}
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-white/60 block mb-1">Notes (Optional)</label>
+                        <textarea
+                          rows={2}
+                          value={form.description}
+                          onChange={(e) => setForm({ ...form, description: e.target.value })}
+                          placeholder="Batch details, number of interns, or payment notes..."
+                          className={inputCls}
+                        />
+                      </div>
+
+                      <div className="pt-2 flex justify-end">
+                        <Button
+                          type="button"
+                          onClick={handleSave}
+                          disabled={saving}
+                          className="bg-emerald-600 hover:bg-emerald-500 text-white"
+                        >
+                          {saving ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Save className="w-4 h-4 mr-1.5" />}
+                          {editingDocId ? "Update Internship Revenue" : "Save Internship Batch to Revenue"}
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <>
+                {/* 1. Project & Client Details */}
+                <Card className="border-white/10 bg-white/5 text-white">
+                  <CardContent className="p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-sm font-bold font-display uppercase tracking-wider text-teal-300 flex items-center gap-2">
+                        <Building2 className="w-4 h-4" /> Quotation & Client Details
+                      </h2>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1003,10 +1280,13 @@ const AdminQuotations = () => {
                     </div>
                   </CardContent>
                 </Card>
+                  </>
+                )}
               </motion.div>
             )}
 
-            {/* RIGHT: Printable Client Quotation Preview (always mounted for print) */}
+            {/* RIGHT: Printable Client Quotation Preview (always mounted for print when not Internship) */}
+            {form.revenueCategory !== "Internship" && (
             <div
               className={`quotation-print-wrapper ${
                 activeView === "edit"
@@ -1352,6 +1632,7 @@ const AdminQuotations = () => {
                   </div>
                 </div>
               </div>
+            )}
           </div>
         </main>
       </div>

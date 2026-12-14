@@ -24,6 +24,7 @@ import AdminAttendance from "./pages/admin/Attendance";
 import AdminReports from "./pages/admin/Reports";
 import AdminCertificates from "./pages/admin/Certificates";
 import AdminQuotations from "./pages/admin/Quotations";
+import AdminRevenue from "./pages/admin/Revenue";
 import AdminBatchManagement from "./pages/admin/BatchManagement";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
@@ -58,6 +59,7 @@ const App = () => (
           <Route path="/admin/attendance" element={<AdminAttendance />} />
           <Route path="/admin/certificates" element={<AdminCertificates />} />
           <Route path="/admin/quotations" element={<AdminQuotations />} />
+          <Route path="/admin/revenue" element={<AdminRevenue />} />
           <Route path="/admin/batches" element={<AdminBatchManagement />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
