@@ -43,6 +43,8 @@ interface RevenueRecord {
   revenueTitle?: string;
   batchName?: string;
   internshipAmount?: number;
+  billingSoftwareCost?: number;
+  websiteCost?: number;
   revenueAmount?: number;
   maintenanceRevenue?: number;
   issueDate?: string;
@@ -58,6 +60,8 @@ const CATEGORIES: RevenueCategory[] = [
   "Internship",
   "Hotel Billing Software",
   "Cafe Billing Software",
+  "Hotel Billing Software + Website",
+  "Cafe Billing Software + Website",
 ];
 
 const CATEGORY_META: Record<
@@ -87,6 +91,18 @@ const CATEGORY_META: Record<
     color: "text-cyan-400",
     badgeClass: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
     barColor: "#22d3ee",
+  },
+  "Hotel Billing Software + Website": {
+    icon: Hotel,
+    color: "text-emerald-400",
+    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    barColor: "#10b981",
+  },
+  "Cafe Billing Software + Website": {
+    icon: Coffee,
+    color: "text-indigo-400",
+    badgeClass: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+    barColor: "#818cf8",
   },
 };
 
@@ -408,8 +424,8 @@ const AdminRevenue = () => {
             </CardContent>
           </Card>
 
-          {/* 4 Category Summary Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* 6 Category Summary Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {stats.byCategory.map((item) => {
               const meta = CATEGORY_META[item.category];
               const Icon = meta.icon;
@@ -557,6 +573,17 @@ const AdminRevenue = () => {
                             </td>
                             <td className="py-3 pr-3">
                               <p className="text-xs font-semibold text-white">{displayTitle}</p>
+                              {(cat === "Hotel Billing Software + Website" ||
+                                cat === "Cafe Billing Software + Website") &&
+                                (typeof r.billingSoftwareCost === "number" || typeof r.websiteCost === "number") && (
+                                  <p className="text-[11px] font-mono text-emerald-300/80">
+                                    {cat === "Hotel Billing Software + Website"
+                                      ? "Hotel Billing"
+                                      : "Cafe Billing"}
+                                    : {formatINR(Number(r.billingSoftwareCost) || 0)} • Website:{" "}
+                                    {formatINR(Number(r.websiteCost) || 0)}
+                                  </p>
+                                )}
                               {r.quotationId && cat !== "Internship" && (
                                 <p className="text-[11px] font-mono text-white/45">{r.quotationId}</p>
                               )}

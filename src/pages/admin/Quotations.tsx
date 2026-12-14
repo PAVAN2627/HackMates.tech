@@ -28,7 +28,9 @@ export type RevenueCategory =
   | "Websites"
   | "Internship"
   | "Hotel Billing Software"
-  | "Cafe Billing Software";
+  | "Cafe Billing Software"
+  | "Hotel Billing Software + Website"
+  | "Cafe Billing Software + Website";
 
 interface QuotationItem {
   id: string;
@@ -52,6 +54,8 @@ interface QuotationDoc {
   revenueTitle: string;
   batchName: string;
   internshipAmount: number;
+  billingSoftwareCost: number;
+  websiteCost: number;
   revenueAmount: number;
   maintenanceRevenue: number;
   issueDate: string;
@@ -101,6 +105,8 @@ const createEmptyQuotation = (): QuotationDoc => ({
   revenueTitle: "",
   batchName: "",
   internshipAmount: 0,
+  billingSoftwareCost: 25000,
+  websiteCost: 15000,
   revenueAmount: 40000,
   maintenanceRevenue: 12000,
   issueDate: new Date().toISOString().slice(0, 10),
@@ -187,8 +193,8 @@ const AdminQuotations = () => {
   const availableBatches = useMemo(() => {
     const set = new Set<string>(completedBatches);
     users.forEach((u) => {
-      if (u.batch && u.batch.trim()) {
-        set.add(u.batch.trim());
+      if (u.role === "Intern" && u.issueDate && u.issueDate.trim()) {
+        set.add(u.issueDate.trim());
       }
     });
     return Array.from(set).sort((a, b) => b.localeCompare(a));
@@ -198,7 +204,7 @@ const AdminQuotations = () => {
     if (!form.batchName.trim()) return 0;
     const internIds = new Set(
       users
-        .filter((u) => u.role === "Intern" && (u.batch || "").trim() === form.batchName.trim())
+        .filter((u) => u.role === "Intern" && (u.issueDate || "").trim() === form.batchName.trim())
         .map((u) => u.id),
     );
     return fees
@@ -279,6 +285,94 @@ const AdminQuotations = () => {
     setStatusMsg(null);
   };
 
+  const handleCategoryChange = (cat: RevenueCategory) => {
+    setStatusMsg(null);
+    // Prevent overwriting a previously saved/loaded record when switching categories
+    if (editingDocId) {
+      setEditingDocId(null);
+    }
+    setForm((prev) => {
+      const base = editingDocId ? createEmptyQuotation() : prev;
+      if (
+        cat === "Hotel Billing Software + Website" ||
+        cat === "Cafe Billing Software + Website"
+      ) {
+        const billingCost = base.billingSoftwareCost || 25000;
+        const webCost = base.websiteCost || 15000;
+        const billingTitle =
+          cat === "Hotel Billing Software + Website"
+            ? "Hotel Billing Software"
+            : "Cafe Billing Software";
+        return {
+          ...base,
+          quotationId: editingDocId ? generateQuotationId() : base.quotationId,
+          revenueCategory: cat,
+          billingSoftwareCost: billingCost,
+          websiteCost: webCost,
+          items: [
+            {
+              id: crypto.randomUUID(),
+              title: billingTitle,
+              marketPrice: Math.round(billingCost * 1.6),
+              ourPrice: billingCost,
+            },
+            {
+              id: crypto.randomUUID(),
+              title: "Website",
+              marketPrice: Math.round(webCost * 1.6),
+              ourPrice: webCost,
+            },
+          ],
+        };
+      }
+      return {
+        ...base,
+        quotationId: editingDocId ? generateQuotationId() : base.quotationId,
+        revenueCategory: cat,
+      };
+    });
+  };
+
+  const handleBillingComboCostChange = (field: "billingSoftwareCost" | "websiteCost", value: number) => {
+    const safeVal = Math.max(0, value);
+    setForm((prev) => {
+      const nextBilling = field === "billingSoftwareCost" ? safeVal : prev.billingSoftwareCost;
+      const nextWebsite = field === "websiteCost" ? safeVal : prev.websiteCost;
+      const updatedItems = [...prev.items];
+      const billingIdx = updatedItems.findIndex((i) => i.title.toLowerCase().includes("billing"));
+      const websiteIdx = updatedItems.findIndex((i) => i.title.toLowerCase().includes("website"));
+
+      if (billingIdx >= 0) {
+        updatedItems[billingIdx] = { ...updatedItems[billingIdx], ourPrice: nextBilling };
+      } else {
+        updatedItems.unshift({
+          id: crypto.randomUUID(),
+          title: "Billing Software",
+          marketPrice: Math.round(nextBilling * 1.6),
+          ourPrice: nextBilling,
+        });
+      }
+
+      const wIdx = updatedItems.findIndex((i) => i.title.toLowerCase().includes("website"));
+      if (wIdx >= 0) {
+        updatedItems[wIdx] = { ...updatedItems[wIdx], ourPrice: nextWebsite };
+      } else {
+        updatedItems.push({
+          id: crypto.randomUUID(),
+          title: "Website",
+          marketPrice: Math.round(nextWebsite * 1.6),
+          ourPrice: nextWebsite,
+        });
+      }
+
+      return {
+        ...prev,
+        [field]: safeVal,
+        items: updatedItems,
+      };
+    });
+  };
+
   const handleLoadQuotation = (q: QuotationDoc) => {
     setEditingDocId(q.id || null);
     setForm({
@@ -290,7 +384,7 @@ const AdminQuotations = () => {
     setStatusMsg(null);
   };
 
-  const handleSave = async () => {
+  const handleSave = async (forceNew = false) => {
     const isInternship = form.revenueCategory === "Internship";
     if (isInternship) {
       if (!form.batchName.trim()) {
@@ -319,6 +413,8 @@ const AdminQuotations = () => {
         revenueTitle: form.revenueTitle.trim(),
         batchName: form.batchName.trim(),
         internshipAmount: Number(form.internshipAmount) || 0,
+        billingSoftwareCost: Number(form.billingSoftwareCost) || 0,
+        websiteCost: Number(form.websiteCost) || 0,
         revenueAmount: computedRevenue,
         maintenanceRevenue: computedMaintRevenue,
         issueDate: form.issueDate,
@@ -353,7 +449,7 @@ const AdminQuotations = () => {
         updatedAt: new Date().toISOString(),
       };
 
-      if (editingDocId) {
+      if (editingDocId && !forceNew) {
         await updateDoc(doc(db, "quotations", editingDocId), payload);
         setStatusMsg({
           type: "success",
@@ -540,13 +636,25 @@ const AdminQuotations = () => {
               <Button
                 type="button"
                 size="sm"
-                onClick={handleSave}
+                onClick={() => handleSave(false)}
                 disabled={saving}
                 className="bg-emerald-600 hover:bg-emerald-500 text-white"
               >
                 {saving ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Save className="w-4 h-4 mr-1" />}
                 {editingDocId ? "Update" : "Save"}
               </Button>
+              {editingDocId && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleSave(true)}
+                  disabled={saving}
+                  className="border-teal-500/30 bg-teal-500/10 text-teal-200 hover:bg-teal-500/20"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" /> Save as New
+                </Button>
+              )}
               {form.revenueCategory !== "Internship" && (
                 <Button
                   type="button"
@@ -716,13 +824,15 @@ const AdminQuotations = () => {
                       </select>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       {(
                         [
                           "Websites",
                           "Internship",
                           "Hotel Billing Software",
                           "Cafe Billing Software",
+                          "Hotel Billing Software + Website",
+                          "Cafe Billing Software + Website",
                         ] as RevenueCategory[]
                       ).map((cat) => {
                         const active = form.revenueCategory === cat;
@@ -730,7 +840,7 @@ const AdminQuotations = () => {
                           <button
                             key={cat}
                             type="button"
-                            onClick={() => setForm({ ...form, revenueCategory: cat })}
+                            onClick={() => handleCategoryChange(cat)}
                             className={`px-3 py-2.5 rounded-xl border text-xs font-semibold text-left transition-all ${
                               active
                                 ? "border-teal-400 bg-teal-500/20 text-teal-200 shadow-[0_0_15px_rgba(45,212,191,0.15)]"
@@ -755,6 +865,49 @@ const AdminQuotations = () => {
                           placeholder="e.g. Wai Municipal Council Portal / Portfolio Website"
                           className={inputCls}
                         />
+                      </div>
+                    )}
+
+                    {/* Hotel/Cafe Billing Software + Website: Separate Billing Software Cost & Website Cost */}
+                    {(form.revenueCategory === "Hotel Billing Software + Website" ||
+                      form.revenueCategory === "Cafe Billing Software + Website") && (
+                      <div className="pt-2 space-y-2">
+                        <p className="text-xs text-teal-300">
+                          Split Cost Breakdown (syncs with Quotation items & tracked in Revenue)
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-xs text-white/70 block mb-1">
+                              {form.revenueCategory === "Hotel Billing Software + Website"
+                                ? "Hotel Billing Software Cost"
+                                : "Cafe Billing Software Cost"}{" "}
+                              ({form.currency === "USD" ? "$" : "₹"})
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={form.billingSoftwareCost}
+                              onChange={(e) =>
+                                handleBillingComboCostChange("billingSoftwareCost", Number(e.target.value) || 0)
+                              }
+                              className={`${inputCls} font-mono`}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs text-white/70 block mb-1">
+                              Website Cost ({form.currency === "USD" ? "$" : "₹"})
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              value={form.websiteCost}
+                              onChange={(e) =>
+                                handleBillingComboCostChange("websiteCost", Number(e.target.value) || 0)
+                              }
+                              className={`${inputCls} font-mono`}
+                            />
+                          </div>
+                        </div>
                       </div>
                     )}
 
@@ -860,7 +1013,7 @@ const AdminQuotations = () => {
                       <div className="pt-2 flex justify-end">
                         <Button
                           type="button"
-                          onClick={handleSave}
+                          onClick={() => handleSave(false)}
                           disabled={saving}
                           className="bg-emerald-600 hover:bg-emerald-500 text-white"
                         >
